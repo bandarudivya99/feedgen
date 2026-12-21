@@ -13,11 +13,11 @@
 
 -- This shows how to compute the semantic similarity between the original and generated titles,
 -- as a coarse measure of quality. See the list of available embedding models:
--- https://cloud.google.com/vertex-ai/generative-ai/docs/learn/models\#models
+-- https://docs.cloud.google.com/gemini/platform/models/google-models#embeddings-models
 
-CREATE OR REPLACE MODEL `[DATASET]`.GeckoEmbedding
+CREATE OR REPLACE MODEL `[DATASET]`.GeminiEmbedding
 REMOTE WITH CONNECTION `[CONNECTION]`
-OPTIONS (ENDPOINT = 'textembedding-gecko');
+OPTIONS (ENDPOINT = 'gemini-embedding-001');
 
 CREATE TEMP TABLE Generated AS
   SELECT id, title AS content
@@ -35,7 +35,7 @@ WITH
   EmbeddingsGenerated AS (
     SELECT id, content, ml_generate_embedding_result
     FROM ML.GENERATE_EMBEDDING(
-      MODEL `[DATASET]`.GeckoEmbedding,
+      MODEL `[DATASET]`.GeminiEmbedding,
       TABLE Generated,
       STRUCT(TRUE AS flatten_json_output)
     )
@@ -43,7 +43,7 @@ WITH
   EmbeddingsOriginal AS (
     SELECT id, content, ml_generate_embedding_result
     FROM ML.GENERATE_EMBEDDING(
-      MODEL `[DATASET]`.GeckoEmbedding,
+      MODEL `[DATASET]`.GeminiEmbedding,
       TABLE Input,
       STRUCT(TRUE AS flatten_json_output)
     )

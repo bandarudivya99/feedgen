@@ -629,7 +629,9 @@ const TITLE_MAX_LENGTH = 150;
 const DESCRIPTION_MAX_LENGTH = 5000;
 const [vertexAiGcpProjectId, vertexAiLanguageModelId, vertexAiLocation] = [
   getConfigSheetValue(CONFIG.userSettings.vertexAi.gcpProjectId),
-  getConfigSheetValue(CONFIG.userSettings.vertexAi.languageModelId),
+  String(
+    getConfigSheetValue(CONFIG.userSettings.vertexAi.languageModelId) || ''
+  ).trim(),
   String(getConfigSheetValue(CONFIG.userSettings.vertexAi.location) || '')
     .trim()
     .toLowerCase() || CONFIG.vertexAi.location,
@@ -671,7 +673,9 @@ function onEdit(event) {
   if (
     isModelIdCell &&
     useImageUnderstanding &&
-    !range.getValue().startsWith('gemini-')
+    !String(range.getValue() || '')
+      .trim()
+      .startsWith('gemini-')
   ) {
     SheetsService.getInstance().clearCellContents(
       CONFIG.userSettings.feed.imageUnderstanding.notation
@@ -888,7 +892,7 @@ function getConfigSheetValue(field) {
 }
 function getMaxOutputTokens(field) {
   const parsed = Number(getConfigSheetValue(field));
-  return Number.isFinite(parsed) && parsed > 0
+  return Number.isFinite(parsed) && parsed >= 1
     ? Math.floor(parsed)
     : CONFIG.vertexAi.defaultMaxOutputTokens;
 }
@@ -1237,11 +1241,7 @@ function fetchTitleGenerationData(data, imageUrl) {
         thinkingConfig: { thinkingLevel: 'LOW' },
       },
       vertexAiLocation
-    ).generate(
-      getConfigSheetValue(CONFIG.userSettings.vertexAi.languageModelId),
-      prompt,
-      imageUrl
-    );
+    ).generate(vertexAiLanguageModelId, prompt, imageUrl);
     if (!TITLE_GENERATION_RESPONSE_REGEX.test(response)) {
       throw new Error(
         `Received an incomplete title response from The API.\nResponse: ${response}`
@@ -1302,11 +1302,7 @@ function fetchDescriptionGenerationData(data, generatedTitle, imageUrl) {
         thinkingConfig: { thinkingLevel: 'LOW' },
       },
       vertexAiLocation
-    ).generate(
-      getConfigSheetValue(CONFIG.userSettings.vertexAi.languageModelId),
-      prompt,
-      imageUrl
-    )
+    ).generate(vertexAiLanguageModelId, prompt, imageUrl)
   );
   const regex =
     /description\**:[\s*]*(?<description>.*?)[\s*]*score\**:[\s*]*(?<score>.*?)[\s*]*reasoning\**:[\s*]*(?<evaluation>.*)/is;

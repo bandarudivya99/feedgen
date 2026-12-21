@@ -129,15 +129,13 @@ BEGIN
 
     -- Generate titles
     CREATE OR REPLACE TEMP TABLE Generated AS
-    SELECT ids, COALESCE(SPLIT(ml_generate_text_llm_result, '\n'), ids) AS output,
+    SELECT ids, COALESCE(SPLIT(result, '\n'), ids) AS output,
     FROM
-      ML.GENERATE_TEXT(
+      AI.GENERATE_TEXT(
         MODEL `[DATASET]`.GeminiFlash,
         TABLE Prompts,
         STRUCT(
-          0.1 AS temperature,
-          2048 AS max_output_tokens,
-          TRUE AS flatten_json_output));
+          '{"generation_config": {"max_output_tokens": 8192, "thinking_config": {"thinking_level": "LOW"}}}' AS model_params));
 
     -- Store generated titles in output feed
     MERGE `[DATASET]`.Output AS O
@@ -208,15 +206,13 @@ BEGIN
 
     -- Generate descriptions
     CREATE OR REPLACE TEMP TABLE Generated AS
-    SELECT ids, COALESCE(SPLIT(ml_generate_text_llm_result, '\n'), ids) AS output,
+    SELECT ids, COALESCE(SPLIT(result, '\n'), ids) AS output,
     FROM
-      ML.GENERATE_TEXT(
+      AI.GENERATE_TEXT(
         MODEL `[DATASET]`.GeminiFlash,
         TABLE Prompts,
         STRUCT(
-          0.1 AS temperature,
-          2048 AS max_output_tokens,
-          TRUE AS flatten_json_output));
+          '{"generation_config": {"max_output_tokens": 8192, "thinking_config": {"thinking_level": "LOW"}}}' AS model_params));
 
     -- Store generated descriptions in output feed
     MERGE `[DATASET]`.Output AS O

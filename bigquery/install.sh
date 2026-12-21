@@ -48,14 +48,19 @@ DATASET=${INPUT_DATASET:-$DATASET}
 read -p "Connection name [${CONNECTION}]: " INPUT_CONNECTION
 CONNECTION=${INPUT_CONNECTION:-$CONNECTION}
 
+MODEL=${MODEL:-gemini-3.8-flash}
+read -p "Gemini model (e.g. \"gemini-3.8-flash\" or \"gemini-4-hydrogen\") [${MODEL}]: " INPUT_MODEL
+MODEL=${INPUT_MODEL:-$MODEL}
+
 # Save value in the config file for the next run.
 echo "PROJECT='$PROJECT'" > "$CONFIG_FILE"
 echo "LOCATION='$LOCATION'" >> "$CONFIG_FILE"
 echo "DATASET='$DATASET'" >> "$CONFIG_FILE"
 echo "CONNECTION='$CONNECTION'" >> "$CONFIG_FILE"
+echo "MODEL='$MODEL'" >> "$CONFIG_FILE"
 
 
-if [ -z "$PROJECT" ] || [ -z "$DATASET" ] || [ -z "$CONNECTION" ] || [ -z "$LOCATION" ]; then
+if [ -z "$PROJECT" ] || [ -z "$DATASET" ] || [ -z "$CONNECTION" ] || [ -z "$LOCATION" ] || [ -z "$MODEL" ]; then
   echo "Error: All parameters are required."
   exit 1
 fi
@@ -92,10 +97,10 @@ gcloud projects add-iam-policy-binding $PROJECT \
 echo "INFO - Waiting 20 seconds for IAM permissions to propagate..."
 sleep 20
 
-echo "INFO - Creating the Gemini remote model in BigQuery..."
+echo "INFO - Creating the Gemini remote model ('$MODEL') in BigQuery..."
 MODEL_SQL="CREATE OR REPLACE MODEL \`$DATASET\`.GeminiFlash
   REMOTE WITH CONNECTION \`$PROJECT.$LOCATION.$CONNECTION\`
-  OPTIONS (endpoint = 'gemini-2.5-flash');"
+  OPTIONS (endpoint = '$MODEL');"
 
 echo "$MODEL_SQL" | bq query --use_legacy_sql=false
 

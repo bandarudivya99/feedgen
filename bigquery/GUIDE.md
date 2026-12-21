@@ -36,7 +36,7 @@ Alternatively, you can perform the following manually:
 1. [Create a dataset](https://cloud.google.com/bigquery/docs/datasets#create-dataset). Use the chosen name instead of `[👉DATASET]` in the code below.
 2. [Create a connection](https://cloud.google.com/bigquery/docs/generate-text-tutorial\#create\_a\_connection). Use the chosen name instead of `[👉CONNECTION]` in the code below.
 4. [Grant](https://console.corp.google.com/iam-admin/iam) *Vertex AI User* to the connection's service account.
-5. [Create a model](https://cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-create-remote-model) `GeminiFlash` in your dataset. (You can find the needed command near the end of [install.sh](./install.sh).)
+5. [Create a model](https://cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-create-remote-model) `GeminiFlash` in your dataset, using `gemini-3.8-flash` (default) or `gemini-4-hydrogen` (or another compatible Gemini model). You can find the needed command near the end of [install.sh](./install.sh).
 6. In [these scripts](generation.sql), replace all occurrences of `[DATASET]` with the actual one to be used, and execute them. This deploys the stored functions (building prompts) and procedures (using prompts).
 
 ⚠️ Note: Before deploying these functions, or as an improvement after initial testing, you may want to modify them so that the prompts reflect your preferences for the titles and descriptions in terms of length, tone and other aspects, perhaps even adapted to the product category at hand. To improve the output quality with languages other than English, the prompts might also be re-written in that language.
@@ -176,7 +176,7 @@ These procedures expect the following parameters:
 
 * `ITEMS_PER_PROMPT`: The number of records to group into a single LLM request to increase throughput – see [Performance](./README.md#performance) for thoughts on reasonable upper limits. For efficiency reasons, this should be a divisor of the number of products processed per loop (hard-coded, currently set to 600 in [here](generation.sql)).
 * `LANGUAGE`: The language in which to generate the texts, as an English word.
-* `PARTS`: Together with the next parameter, this allows the parallel processing of different parts of the feed. This parameter denotes the number of parts. Consider the [maximally allowed](https://cloud.google.com/bigquery/quotas\#cloud\_ai\_service\_functions) parallelisation for `ML.GENERATE_TEXT` as well as any other queries that you may be running with that function. Use NULL if you don't want any such partitioning.
+* `PARTS`: Together with the next parameter, this allows the parallel processing of different parts of the feed. This parameter denotes the number of parts. Consider the [maximally allowed](https://cloud.google.com/bigquery/quotas\#cloud\_ai\_service\_functions) parallelisation for `AI.GENERATE_TEXT` as well as any other queries that you may be running with that function. Use NULL if you don't want any such partitioning.
 * `PART`: This denotes which of the parts (0 up to `PARTS`–1) to compute.
 * `IDS`: This is NULL for the default scaled execution, but if specific items' texts are to be (re-)generated, their item IDs can be provided in this array.
 

@@ -66,14 +66,12 @@ OPTIONS(
 
 ```sql
 CREATE OR REPLACE TABLE `[👉DATASET]`.InputFilteredImages AS
-SELECT uri, TRIM(ml_generate_text_llm_result) AS description
+SELECT uri, TRIM(result) AS description
 FROM
-  ML.GENERATE_TEXT(
+  AI.GENERATE_TEXT(
     MODEL `[👉DATASET]`.GeminiFlash,
     TABLE `[👉DATASET]`.Images,
     STRUCT(
       'Provide a detailed description of the product shown on this image, including any visible text.' AS prompt,
-      0 AS temperature,
-      1024 AS max_output_tokens,
-      TRUE AS flatten_json_output));
+      '{"generation_config": {"max_output_tokens": 4096, "thinking_config": {"thinking_level": "LOW"}}}' AS model_params));
 ```

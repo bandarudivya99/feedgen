@@ -209,9 +209,9 @@ describe('Gemini 4 model config and validation', () => {
 
   it('parses gemini-4-hydrogen responses and falls back on missing maxOutputTokens', async () => {
     const env = setupMockEnv({
-      D5: 'gemini-4-hydrogen',
+      D5: '  gemini-4-hydrogen  ',
       C8: '#N/A',
-      C14: '',
+      C14: 0.5,
     });
     env.fetchMock
       .mockReturnValueOnce(
@@ -261,5 +261,34 @@ describe('Gemini 4 model config and validation', () => {
         65536
       );
     }
+  });
+
+  it('handles trimmed and non-string custom model IDs in onEdit', async () => {
+    const cleared: string[] = [];
+    const env = setupMockEnv({ I2: true });
+    const activeSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(
+      CONFIG.sheets.config.name
+    )!;
+    Object.assign(SpreadsheetApp.getActiveSpreadsheet(), {
+      getActiveSheet: () => ({
+        getRange: (notation: string) => ({
+          clearContent: () => cleared.push(notation),
+        }),
+      }),
+    });
+    const app = await import('../src/app');
+
+    const makeEvent = (value: unknown) =>
+      ({
+        source: { getActiveSheet: () => activeSheet },
+        range: { getA1Notation: () => 'D5', getValue: () => value },
+      } as unknown as GoogleAppsScript.Events.SheetsOnEdit);
+
+    app.onEdit(makeEvent('  gemini-4-argon  '));
+    expect(cleared).toEqual([]);
+
+    app.onEdit(makeEvent(12345));
+    expect(cleared).toEqual(['I2']);
+    expect(env.values.get(a1ToKey('I2'))).toBe(true);
   });
 });

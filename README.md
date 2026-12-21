@@ -33,7 +33,7 @@ limitations under the License.
 
 ## Updates
 
-* [December 2026]: Added support for `gemini-4-hydrogen` and relaxed `Config!D5` validation to allow custom model IDs with a warning
+* [December 2026]: Added support for `gemini-4-hydrogen`, relaxed `Config!D5` validation to allow custom model IDs with a warning, and updated the [BigQuery guide](bigquery/README.md) to support `gemini-3.8-flash` (default) and `gemini-4-hydrogen` via `AI.GENERATE_TEXT`
 * [November 2026] : Added support for `gemini-3.8-flash`
 * [July 2024]: Added guide to [feed optimisation using BigQuery](bigquery/README.md).
 * [May 2024]: Added support for `gemini-1.5-pro` and `gemini-1.5-flash`

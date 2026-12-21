@@ -15,6 +15,7 @@
 name: Monthly Gemini model review
 
 on:
+  # Note: GitHub automatically disables scheduled workflows after 60 days without repo commits.
   schedule:
     - cron: '0 9 1 * *'
   workflow_dispatch:
@@ -59,7 +60,7 @@ jobs:
               '- [ ] Verify availability on `global`, `eu`, and `us`, plus plain-text title/description response parsing against any candidate model.',
               '- [ ] Update `CONFIG.vertexAi.models` and `CONFIG.vertexAi.modelPricing` in `src/config.ts`, rebuild `dist/index.js` (`npm run build`), and update `README.md`.',
               '- [ ] Deploy to the [master template](https://docs.google.com/spreadsheets/d/19eKTJrbZaUfipAvL5ZQmq_hoxEbLQIlDqURKFJA2OBU/edit) (`npm run deploy:prod`) and run `FeedGen -> Launch`.',
-              '- [ ] Check and update the BigQuery guide (`bigquery/install.sh`, `bigquery/GUIDE.md`, `bigquery/README.md`) and `enrichment/src/main.py` if outdated.',
+              '- [ ] Check and update the BigQuery guide (`bigquery/install.sh`, `bigquery/generation.sql`, `bigquery/image_descriptions.md`, `bigquery/example_check.sql`, `bigquery/GUIDE.md`, `bigquery/README.md`) and `enrichment/src/main.py` if outdated.',
             ].join('\n');
 
             const created = await github.rest.issues.create({ owner, repo, title, body });
