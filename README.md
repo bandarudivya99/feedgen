@@ -56,7 +56,7 @@ limitations under the License.
     possible loss of some attribute information
 * [November 2023]: Added description validation as a separate component
 * [October 2023]: Made title and description generation optional
-* [August 2023]: Added support for [text-bison-32k](https://cloud.google.com/vertex-ai/docs/generative-ai/learn/models#32k_models)
+* [August 2023]: Added support for `text-bison-32k`
 * [June 2023]: Moved Colab variant to `v1` and switched to JS/TS on `main`
 
 ## Overview
@@ -67,18 +67,19 @@ comprehensive descriptions, and fill missing attributes in product feeds. It
 helps merchants and advertisers surface and fix quality issues in their feeds
 using Generative AI in a simple and configurable way.
 
-The tool relies on GCP's Vertex AI API to provide both zero-shot and few-shot
-inference capabilities on GCP's foundational LLMs. With
-[few-shot prompting](https://cloud.google.com/vertex-ai/docs/generative-ai/text/text-overview),
+The tool relies on Google Cloud's Gemini Enterprise Agent Platform API
+(`aiplatform.googleapis.com`) to provide both zero-shot and few-shot
+inference capabilities on Google Cloud's foundational LLMs. With
+[few-shot prompting](https://docs.cloud.google.com/gemini/platform/models/prompts/prompt-design-strategies),
 you use the best 3-10 samples from your own Shopping feed to customise the
 model's responses towards your own data, thus achieving higher quality and more
 consistent output. This can be optimised further by fine-tuning the
 foundational models with your own proprietary data. Find out how to fine-tune
-models with Vertex AI, along with the benefits of doing so, at this
-[guide](https://cloud.google.com/vertex-ai/docs/generative-ai/models/tune-models).
+models on the Gemini platform, along with the benefits of doing so, at this
+[guide](https://docs.cloud.google.com/gemini/platform/models/capabilities/tuning).
 
 > Note: Please check if your target feed language is one of the
-[Vertex AI supported languages](https://cloud.google.com/vertex-ai/docs/generative-ai/learn/models#language_support)
+[Gemini platform supported languages](https://docs.cloud.google.com/gemini/platform/models/google-models#language-support)
 before using FeedGen, and reach out to your Google Cloud or Account
 representatives if not.
 
@@ -110,7 +111,7 @@ along with specific configuration values that control how content is generated.
 The spreadsheet is also used for both (optional) human validation and setting up
 a **supplemental feed** in Google Merchant Center (MC).
 
-> Generative Language in Vertex AI, and in general, is a nascent feature /
+> Generative AI on the Gemini platform, and in general, is a nascent feature /
 technology. We highly recommend manually reviewing and verifying the generated
 titles and descriptions. FeedGen helps users expedite this process by providing
 a [score](#scoring--evaluation) for both titles and descriptions (along with
@@ -125,8 +126,8 @@ button as shown below.
 <img src='./img/getting-started.png' alt='Getting Started' />
 
 Afterwards, navigate to the **Config** worksheet to configure feed settings,
-Vertex AI API settings (including an estimation of the
-[costs](#vertex-ai-pricing-and-quotas) that will be incurred), and settings to
+Gemini Enterprise Agent Platform API settings (including an estimation of the
+[costs](#gemini-platform-pricing-and-quotas) that will be incurred), and settings to
 control the content generation.
 
 <img src='./img/config.png' alt='Config' />
@@ -149,7 +150,7 @@ responses will be used as-is without additional parsing. Furthermore, fetched
 web page information is cached using Apps Script's
 [CacheService](https://developers.google.com/apps-script/reference/cache) for a
 period of 60 seconds in order to avoid refetching and reparsing the content for
-the generation of titles (which is a separate call to the Vertex AI API).
+the generation of titles (which is a separate call to the Gemini platform API).
 
 *Optional*: You can also provide examples of descriptions in the **Few-shot**
 examples section (see below). Those will be appended to the prompt prefix as
@@ -181,7 +182,7 @@ formula:
 Which can be used to fill up the “Context” information field in the few-shot
 prompt examples table by dragging it down, just as for other Sheets formulas.
 This "Context" represents the entire row of data from the input feed for this
-item, and it will be sent as part of the prompt to the Vertex AI API.
+item, and it will be sent as part of the prompt to the Gemini platform API.
 
 Afterwards, you must manually fill in the remaining columns of the few-shot
 prompt examples table, which define the expected output by the LLM. These
@@ -314,7 +315,7 @@ is valid during the *Public Preview* of Gemini):
 * GCS URIs must also point to a bucket that is within the same Google Cloud
   project that is sending the request (otherwise, it will be discarded by
   Gemini).
-* [Pricing](#vertex-ai-pricing-and-quotas) is affected as well - an additional
+* [Pricing](#gemini-platform-pricing-and-quotas) is affected as well - an additional
   charge will be incurred per image. This has already been taken into account in
   FeedGen's price estimator.
 
@@ -453,11 +454,11 @@ We also suggest the following:
 * Use **size**, **color**, and **gender / age group** for title generation, if available.
 * Do **NOT** use model numbers, prices or promotional text in titles.
 
-### Vertex AI Pricing and Quotas
+### Gemini Platform Pricing and Quotas
 
-Please refer to the Vertex AI
-[Pricing](https://cloud.google.com/vertex-ai/pricing#generative_ai_models) and
-[Quotas and Limits](https://cloud.google.com/vertex-ai/docs/quotas#request_quotas)
+Please refer to the Gemini platform
+[Pricing](https://cloud.google.com/model-garden/pricing) and
+[Quotas and Limits](https://docs.cloud.google.com/gemini/platform/models/quotas)
 guides for more information.
 
 ### Using structured_title and structured_description

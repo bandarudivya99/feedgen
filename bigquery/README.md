@@ -32,7 +32,7 @@ The following factors determine the throughput you can expect:
 
 1. **Prompting frequency**\
    Rate limits depend on the chosen Gemini model (for example, `gemini-3.8-flash` or `gemini-4-hydrogen`) and region. To check or increase them, see both of the following:
-   1. [General Vertex AI limits](https://docs.cloud.google.com/gemini/platform/models/quotas) ([how to change](https://cloud.google.com/docs/quotas/view-manage\#requesting\_higher\_quota))
+   1. [General Gemini platform limits](https://docs.cloud.google.com/gemini/platform/models/quotas) ([how to change](https://cloud.google.com/docs/quotas/view-manage\#requesting\_higher\_quota))
    1. [BQ-specific limits](https://cloud.google.com/bigquery/quotas\#cloud\_ai\_service\_functions) (for AI.GENERATE\_TEXT, request changes at bqml-feedback@google.com)
 1. **Response latency / Records processed in parallel**\
    Each prompt may take several seconds to be processed, so processing them sequentially would force throughput drastically below the above limits. Hence, BigQuery processes multiple records in parallel by default; increases can be requested at bqml-feedback@google.com.
@@ -49,6 +49,6 @@ For example, assuming that the first three factors let us max out 200 requests p
 
 ## Cost
 
-The [Vertex AI costs](https://cloud.google.com/model-garden/pricing) of this approach should rather be less than those of FeedGen, as titles and descriptions are processed in batches, so the static parts of prompts are evaluated less often. [install.sh](./install.sh) defaults to `gemini-3.8-flash` (standard availability) and also lets you select `gemini-4-hydrogen` (short-term availability) or another compatible Gemini model; compare current per-token rates on the pricing page. The additional [BigQuery costs](https://cloud.google.com/bigquery/pricing) should be rather low at the scale of usual product feeds.
+The [Gemini platform costs](https://cloud.google.com/model-garden/pricing) of this approach should rather be less than those of FeedGen, as titles and descriptions are processed in batches, so the static parts of prompts are evaluated less often. [install.sh](./install.sh) defaults to `gemini-3.8-flash` (standard availability) and also lets you select `gemini-4-hydrogen` (short-term availability) or another compatible Gemini model; compare current per-token rates on the pricing page. The additional [BigQuery costs](https://cloud.google.com/bigquery/pricing) should be rather low at the scale of usual product feeds.
 
 For more information, see Google Cloud's [pricing calculator](https://cloud.google.com/products/calculator?hl=en).

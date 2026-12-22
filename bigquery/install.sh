@@ -75,7 +75,7 @@ bq --location=$LOCATION mk --dataset $PROJECT:$DATASET > /dev/null 2>/dev/null |
 echo "INFO - Creating BigQuery connection '$CONNECTION'..."
 bq mk --connection --location=$LOCATION --project_id=$PROJECT --connection_type=CLOUD_RESOURCE $CONNECTION > /dev/null 2>/dev/null || echo "WARN - Connection '$CONNECTION' already exists. Continuing..."
 
-echo "INFO - Enabling the Vertex AI API..."
+echo "INFO - Enabling the Gemini Enterprise Agent Platform API..."
 gcloud services enable aiplatform.googleapis.com --project=$PROJECT
 
 echo "INFO - Granting permissions to the BigQuery connection's service account..."
@@ -88,7 +88,7 @@ if [ -z "$SERVICEACCOUNT" ] || [ "$SERVICEACCOUNT" == "null" ]; then
 fi
 echo "INFO - Found service account: $SERVICEACCOUNT"
 
-# Grant the Vertex AI User role to the connection's service account.
+# Grant the Agent Platform User role (roles/aiplatform.user) to the connection's service account.
 gcloud projects add-iam-policy-binding $PROJECT \
   --member="serviceAccount:$SERVICEACCOUNT" \
   --role="roles/aiplatform.user"

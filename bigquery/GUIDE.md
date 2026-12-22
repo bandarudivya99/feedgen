@@ -35,7 +35,7 @@ Download [generation.sql](./generation.sql) and [install.sh](./install.sh), exec
 Alternatively, you can perform the following manually:
 1. [Create a dataset](https://cloud.google.com/bigquery/docs/datasets#create-dataset). Use the chosen name instead of `[👉DATASET]` in the code below.
 2. [Create a connection](https://cloud.google.com/bigquery/docs/generate-text-tutorial\#create\_a\_connection). Use the chosen name instead of `[👉CONNECTION]` in the code below.
-4. [Grant](https://console.corp.google.com/iam-admin/iam) *Vertex AI User* to the connection's service account.
+4. [Grant](https://console.cloud.google.com/iam-admin/iam) *Agent Platform User* (`roles/aiplatform.user`) to the connection's service account.
 5. [Create a model](https://cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-create-remote-model) `GeminiFlash` in your dataset, using `gemini-3.8-flash` (default) or `gemini-4-hydrogen` (or another compatible Gemini model). You can find the needed command near the end of [install.sh](./install.sh).
 6. In [these scripts](generation.sql), replace all occurrences of `[DATASET]` with the actual one to be used, and execute them. This deploys the stored functions (building prompts) and procedures (using prompts).
 
@@ -160,7 +160,7 @@ SELECT
 FROM `[👉DATASET]`.InputFiltered;
 ```
 
-The `tries` field addresses the fact that the generation of titles or descriptions may fail, usually due to Vertex AI's "[safety filters](https://cloud.google.com/vertex-ai/generative-ai/docs/multimodal/configure-safety-attributes)". The field counts the number of re-generation attempts, which the generating procedures use to limit repeated failures – currently set to 2 retries in the procedure definition.
+The `tries` field addresses the fact that the generation of titles or descriptions may fail, usually due to Gemini platform "[safety filters](https://docs.cloud.google.com/gemini/platform/models/capabilities/configure-safety-filters)". The field counts the number of re-generation attempts, which the generating procedures use to limit repeated failures – currently set to 2 retries in the procedure definition.
 
 ⚠️ Note: Due to chunked processing, problems generating text will affect the whole chunk, so at the end products may be without texts despite not being problematic by themselves. Whatever remains non-generated can be individually retried – see the parameter `IDS` in the next section.
 

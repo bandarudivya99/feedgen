@@ -46,7 +46,7 @@ bq show --connection [👉CONNECTION] | grep -oP '(?<="serviceAccountId": ")[^"]
 # Permission to read images:
 gcloud storage buckets add-iam-policy-binding gs://[👉BUCKET] \
   --member=serviceAccount:[👉SERVACC] --role=roles/storage.objectViewer
-# Permission to use Vertex AI:
+# Permission to use the Gemini Enterprise Agent Platform API (Agent Platform User):
 gcloud projects add-iam-policy-binding [👉PROJECT] --member=serviceAccount:[👉SERVACC] --role=roles/aiplatform.user
 ```
 
