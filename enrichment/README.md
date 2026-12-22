@@ -27,10 +27,10 @@ For [FeedGen](https://github.com/google-marketing-solutions/feedgen)'s core purp
 
 ## Performance
 
-The solution relies on [Gemini Batch Prediction](https://cloud.google.com/vertex-ai/generative-ai/docs/multimodal/batch-prediction-gemini) to perform at once all the requests. In such a way, they are processed in a faster time than linear. 
+The solution relies on [Gemini Batch Prediction](https://docs.cloud.google.com/gemini/platform/models/consumption-options/batch-inference) to perform at once all the requests. In such a way, they are processed in a faster time than linear.
 
 ## Cost
 
-The [Batch Prediction cost](https://cloud.google.com/vertex-ai/generative-ai/pricing#gemini-models) of this approach should rather be less than those of FeedGen, as the titles and descriptions are processed in batches and there is just one request per product. The additional [Cloud Storage costs](https://cloud.google.com/storage/pricing) and [Cloud Run Function costs](https://cloud.google.com/run/pricing) should be rather low (if any) at the scale of usual product feeds.
+The [Batch Prediction cost](https://cloud.google.com/model-garden/pricing) of this approach should rather be less than those of FeedGen, as the titles and descriptions are processed in batches and there is just one request per product. The additional [Cloud Storage costs](https://cloud.google.com/storage/pricing) and [Cloud Run Function costs](https://cloud.google.com/run/pricing) should be rather low (if any) at the scale of usual product feeds.
 
 For more information, see Google Cloud's [pricing calculator](https://cloud.google.com/products/calculator?hl=en).

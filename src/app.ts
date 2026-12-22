@@ -382,7 +382,7 @@ function getMaxOutputTokens(field: { row: number; col: number }): number {
 }
 
 /**
- * Use Vertex AI to optimize row.
+ * Use the Gemini platform API to optimize row.
  *
  * @param {string[]} headers
  * @param {string[]} data

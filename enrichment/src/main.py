@@ -61,9 +61,9 @@ def main(request: flask.Request) -> flask.Response:
     BUCKET_URI = f"gs://{bucket_name}"
     SOURCE = f"{BUCKET_URI}/{blob_name}"
 
-    # https://cloud.google.com/vertex-ai/docs/reference/rest/v1/projects.locations.batchPredictionJobs#BatchPredictionJob
+    # https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.batchPredictionJobs#BatchPredictionJob
     batch_job = client.batches.create(
-        model="gemini-2.0-flash-001",
+        model="gemini-4-hydrogen",
         src=SOURCE,
         config=CreateBatchJobConfig(dest=BUCKET_URI),
     )
@@ -74,7 +74,7 @@ def main(request: flask.Request) -> flask.Response:
     # Retrieve the batch reference 
     batch_job = client.batches.get(name=batch_job.name)
 
-    # Refresh the job until complete (list of job statuses: https://cloud.google.com/vertex-ai/docs/reference/rest/v1/JobState )
+    # Refresh the job until complete (list of job statuses: https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/JobState )
     while batch_job.state in ["JOB_STATE_RUNNING", "JOB_STATE_PENDING", "JOB_STATE_QUEUED"]:
         time.sleep(5)
         batch_job = client.batches.get(name=batch_job.name)

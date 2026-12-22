@@ -279,7 +279,7 @@ reporting and performance measurement purposes.
 
 ### Image Understanding
 
-As Gemini (`gemini-pro-vision`) is a multimodal model, we are able to
+As Gemini is a multimodal model, we are able to
 additionally examine product images and use them to generate higher quality
 titles and descriptions. This is done by adding additional instructions to the
 existing title and description generation prompts for *extracting* visible
