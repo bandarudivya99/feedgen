@@ -39,11 +39,13 @@ const [vertexAiGcpProjectId, vertexAiLanguageModelId, vertexAiLocation] = [
   getConfigSheetValue(CONFIG.userSettings.vertexAi.gcpProjectId),
   String(
     getConfigSheetValue(CONFIG.userSettings.vertexAi.languageModelId) || ''
-  ).trim(),
+  ).trim() || CONFIG.vertexAi.models[0],
   String(getConfigSheetValue(CONFIG.userSettings.vertexAi.location) || '')
     .trim()
     .toLowerCase() || CONFIG.vertexAi.location,
 ];
+
+const THINKING_LEVEL_MODEL_REGEX = /^gemini-(?:([3-9]|\d{2,})[.-]|helium\b)/i;
 
 const TITLE_GENERATION_RESPONSE_REGEX = new RegExp(
   'product attribute keys in original title\\**:[\\s*]*(?<origTemplateRow>.*?)' +
@@ -379,6 +381,10 @@ function getMaxOutputTokens(field: { row: number; col: number }): number {
   return Number.isFinite(parsed) && parsed >= 1
     ? Math.floor(parsed)
     : CONFIG.vertexAi.defaultMaxOutputTokens;
+}
+
+function supportsThinkingLevel(modelId: string): boolean {
+  return THINKING_LEVEL_MODEL_REGEX.test(modelId);
 }
 
 /**
@@ -775,7 +781,9 @@ function fetchTitleGenerationData(
         topP: Number(
           getConfigSheetValue(CONFIG.userSettings.title.modelParameters.topP)
         ),
-        thinkingConfig: { thinkingLevel: 'LOW' },
+        ...(supportsThinkingLevel(vertexAiLanguageModelId)
+          ? { thinkingConfig: { thinkingLevel: 'LOW' as const } }
+          : {}),
       },
       vertexAiLocation
     ).generate(vertexAiLanguageModelId, prompt, imageUrl);
@@ -843,7 +851,9 @@ function fetchDescriptionGenerationData(
             CONFIG.userSettings.description.modelParameters.topP
           )
         ),
-        thinkingConfig: { thinkingLevel: 'LOW' },
+        ...(supportsThinkingLevel(vertexAiLanguageModelId)
+          ? { thinkingConfig: { thinkingLevel: 'LOW' as const } }
+          : {}),
       },
       vertexAiLocation
     ).generate(vertexAiLanguageModelId, prompt, imageUrl)

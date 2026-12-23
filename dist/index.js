@@ -213,7 +213,7 @@ const CONFIG = {
     models: ['gemini-3.8-flash', 'gemini-4-hydrogen'],
     defaultMaxOutputTokens: 65536,
     modelPricing: [
-      ['♊ Gemini', 'gemini-3.8-flash', 0.0015, 0.0075, 0.0015, 167232, 65536],
+      ['♊ Gemini', 'gemini-3.8-flash', 0.0015, 0.0075, 0.0015, 1048576, 65536],
       [
         '♊ Gemini',
         'gemini-4-hydrogen',
@@ -631,11 +631,12 @@ const [vertexAiGcpProjectId, vertexAiLanguageModelId, vertexAiLocation] = [
   getConfigSheetValue(CONFIG.userSettings.vertexAi.gcpProjectId),
   String(
     getConfigSheetValue(CONFIG.userSettings.vertexAi.languageModelId) || ''
-  ).trim(),
+  ).trim() || CONFIG.vertexAi.models[0],
   String(getConfigSheetValue(CONFIG.userSettings.vertexAi.location) || '')
     .trim()
     .toLowerCase() || CONFIG.vertexAi.location,
 ];
+const THINKING_LEVEL_MODEL_REGEX = /^gemini-(?:([3-9]|\d{2,})[.-]|helium\b)/i;
 const TITLE_GENERATION_RESPONSE_REGEX = new RegExp(
   'product attribute keys in original title\\**:[\\s*]*(?<origTemplateRow>.*?)' +
     '[\\s*]*product category\\**:[\\s*]*(?<genCategoryRow>.*?)' +
@@ -895,6 +896,9 @@ function getMaxOutputTokens(field) {
   return Number.isFinite(parsed) && parsed >= 1
     ? Math.floor(parsed)
     : CONFIG.vertexAi.defaultMaxOutputTokens;
+}
+function supportsThinkingLevel(modelId) {
+  return THINKING_LEVEL_MODEL_REGEX.test(modelId);
 }
 function optimizeRow(headers, data) {
   const dataObj = Object.fromEntries(
@@ -1238,7 +1242,9 @@ function fetchTitleGenerationData(data, imageUrl) {
         topP: Number(
           getConfigSheetValue(CONFIG.userSettings.title.modelParameters.topP)
         ),
-        thinkingConfig: { thinkingLevel: 'LOW' },
+        ...(supportsThinkingLevel(vertexAiLanguageModelId)
+          ? { thinkingConfig: { thinkingLevel: 'LOW' } }
+          : {}),
       },
       vertexAiLocation
     ).generate(vertexAiLanguageModelId, prompt, imageUrl);
@@ -1299,7 +1305,9 @@ function fetchDescriptionGenerationData(data, generatedTitle, imageUrl) {
             CONFIG.userSettings.description.modelParameters.topP
           )
         ),
-        thinkingConfig: { thinkingLevel: 'LOW' },
+        ...(supportsThinkingLevel(vertexAiLanguageModelId)
+          ? { thinkingConfig: { thinkingLevel: 'LOW' } }
+          : {}),
       },
       vertexAiLocation
     ).generate(vertexAiLanguageModelId, prompt, imageUrl)

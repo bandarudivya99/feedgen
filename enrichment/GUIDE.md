@@ -30,8 +30,9 @@ Clone the solution on your Google Cloud Project via:
 `git clone https://github.com/google-marketing-solutions/feedgen.git` and navigate via CLoud Shel to the folder `FeedGen Enrich/Terraform`. Now open the file `terraform.tfvars` and update the value of the following fields:
 - PROJECT_ID: Id of the Google Cloud Project where you want to install this solution.
 - PROJECT_NUMBER: Google Cloud Project number, you can find it in the Welcome page of your Google Cloud Project
-- REGION: Region where you have configured your GCP project. Please verify that Gemini is available in your region.
-- LOCATION: Location where you have configured your GCP project.
+- REGION: GCP region where the Cloud Run Function will be deployed (for example, `us-central1` or `europe-west1`).
+- LOCATION: Cloud Storage bucket location (for example, `US`, `EU`, or a GCP region).
+- GEMINI_LOCATION: Gemini batch inference endpoint location (`global` [default], `us`, or `eu`). `gemini-4-hydrogen` is only supported on `global`, `us`, and `eu` endpoints, not single GCP regions.
 - DEPLOYMENT_NAME: Name of the Cloud Run Function that contains the code of the solution
 - SERVICE_ACCOUNT: Name of the Service Account that will be used to execute the solution
 - DESCRIPTION_COLUMN_NAME: Name of the column in your CSV input feed file that contains the description of the products 
@@ -48,7 +49,7 @@ via Cloud Shell now run the following commands:
 `Terraform apply` 👉 Confirm the execution plan with `yes` when prompted to. 
 
 ⚠️ Note: Before deploying the Cloud Run Function, or as an improvement after initial testing, you may want to modify it so that the prompts reflect your preferences for the titles and descriptions in terms of length, tone and other aspects, perhaps even adapted to the product category at hand. To improve the output quality with languages other than English, the prompts might also be re-written in that language.
-You can find the prompt inside the file src/main.py at line 43.
+You can find the prompt inside `enrichment/src/main.py` (search for `prompt =`).
 
 ## 2. Prepare input feed
 

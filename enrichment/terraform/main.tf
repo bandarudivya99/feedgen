@@ -65,7 +65,7 @@ resource "google_cloudfunctions2_function" "feedgen_enrich_cloudfunction" {
     environment_variables = {
         GOOGLE_CLOUD_PROJECT = "${var.PROJECT_ID}"
         BUCKET_NAME = "${var.FEEDGEN_ENRICH_GCS_BUCKET}"
-        PROJECT_LOCATION = "${var.PROJECT_REGION}"
+        GEMINI_LOCATION = "${var.GEMINI_LOCATION}"
         INPUT_FILE_NAME = "${var.INPUT_FILE_NAME}"
         DESCRIPTION_COLUMN_NAME = "${var.DESCRIPTION_COLUMN_NAME}"
         TARGET_CATEGORY_DESCRIPTION = "${var.TARGET_CATEGORY_DESCRIPTION}"

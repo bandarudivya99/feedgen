@@ -212,8 +212,13 @@ export const CONFIG = {
     modelFamilies: ['♊ Gemini'],
     models: ['gemini-3.8-flash', 'gemini-4-hydrogen'],
     defaultMaxOutputTokens: 65536,
+    // Columns written to Config!Q2:W: [family, modelId, globalInputPer1kTokens,
+    // globalOutputPer1kTokens, pricePerImage, inputTokenLimit, outputTokenLimit].
+    // Rates reflect Global Standard pricing (eu/us endpoints are +10%:
+    // $1.65/$8.25 per 1M tokens). gemini-3.8-flash standard pricing applies
+    // starting Jan 1, 2027.
     modelPricing: [
-      ['♊ Gemini', 'gemini-3.8-flash', 0.0015, 0.0075, 0.0015, 167232, 65536],
+      ['♊ Gemini', 'gemini-3.8-flash', 0.0015, 0.0075, 0.0015, 1048576, 65536],
       [
         '♊ Gemini',
         'gemini-4-hydrogen',

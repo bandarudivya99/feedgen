@@ -257,13 +257,121 @@ describe('Gemini 4 model config and validation', () => {
       [string, { payload: string }]
     >) {
       expect(url).toContain('/models/gemini-4-hydrogen:streamGenerateContent');
-      expect(JSON.parse(options.payload).generationConfig.maxOutputTokens).toBe(
-        65536
-      );
+      const generationConfig = JSON.parse(options.payload).generationConfig;
+      expect(generationConfig.maxOutputTokens).toBe(65536);
+      expect(generationConfig.thinkingConfig).toEqual({
+        thinkingLevel: 'LOW',
+      });
     }
   });
 
-  it('handles trimmed and non-string custom model IDs in onEdit', async () => {
+  it('uses valid configured maxOutputTokens and defaults empty D5 to first model', async () => {
+    const env = setupMockEnv({
+      D5: '   ',
+      C8: 4096,
+      C14: 2048,
+    });
+    env.fetchMock
+      .mockReturnValueOnce(
+        streamResponse(
+          'product attribute keys in original title: Brand | Product Type ' +
+            'product category: Activewear ' +
+            'product attribute keys: Brand | Product Type | Color ' +
+            'product attribute values: ASICS | Running Tight | Black ' +
+            'replaced keys: ' +
+            'generated title: ASICS Running Tight Black'
+        )
+      )
+      .mockReturnValueOnce(
+        streamResponse(
+          'description: Soft black ASICS running tight. ' +
+            'score: 5 ' +
+            'reasoning: Accurate.'
+        )
+      );
+    const app = await import('../src/app');
+
+    app.generateRow(
+      ['Item ID', 'Title', 'Description', 'Brand', 'Color'],
+      [
+        '101',
+        'ASICS Running Tight',
+        'Soft black running tight.',
+        'ASICS',
+        '',
+        '4',
+      ]
+    );
+
+    const calls = env.fetchMock.mock.calls as Array<
+      [string, { payload: string }]
+    >;
+    expect(calls).toHaveLength(2);
+    expect(calls[0][0]).toContain(
+      '/models/gemini-3.8-flash:streamGenerateContent'
+    );
+    expect(calls[1][0]).toContain(
+      '/models/gemini-3.8-flash:streamGenerateContent'
+    );
+    const titleConfig = JSON.parse(calls[0][1].payload).generationConfig;
+    const descConfig = JSON.parse(calls[1][1].payload).generationConfig;
+    expect(titleConfig.maxOutputTokens).toBe(2048);
+    expect(descConfig.maxOutputTokens).toBe(4096);
+    expect(titleConfig.thinkingConfig).toEqual({ thinkingLevel: 'LOW' });
+    expect(descConfig.thinkingConfig).toEqual({ thinkingLevel: 'LOW' });
+  });
+
+  it('omits thinkingConfig for custom pre-Gemini-3 model IDs', async () => {
+    const env = setupMockEnv({
+      D5: 'gemini-2.5-flash',
+      C8: 4096,
+      C14: 4096,
+    });
+    env.fetchMock
+      .mockReturnValueOnce(
+        streamResponse(
+          'product attribute keys in original title: Brand | Product Type ' +
+            'product category: Activewear ' +
+            'product attribute keys: Brand | Product Type | Color ' +
+            'product attribute values: ASICS | Running Tight | Black ' +
+            'replaced keys: ' +
+            'generated title: ASICS Running Tight Black'
+        )
+      )
+      .mockReturnValueOnce(
+        streamResponse(
+          'description: Soft black ASICS running tight. ' +
+            'score: 5 ' +
+            'reasoning: Accurate.'
+        )
+      );
+    const app = await import('../src/app');
+
+    app.generateRow(
+      ['Item ID', 'Title', 'Description', 'Brand', 'Color'],
+      [
+        '101',
+        'ASICS Running Tight',
+        'Soft black running tight.',
+        'ASICS',
+        '',
+        '4',
+      ]
+    );
+
+    const calls = env.fetchMock.mock.calls as Array<
+      [string, { payload: string }]
+    >;
+    expect(calls).toHaveLength(2);
+    for (const [url, options] of calls) {
+      expect(url).toContain('/models/gemini-2.5-flash:streamGenerateContent');
+      expect(
+        JSON.parse(options.payload).generationConfig.thinkingConfig
+      ).toBeUndefined();
+    }
+  });
+
+  it('handles trimmed, non-string, C5, and disabled-image edits in onEdit', async () => {
     const cleared: string[] = [];
     const env = setupMockEnv({ I2: true });
     const activeSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(
@@ -278,17 +386,24 @@ describe('Gemini 4 model config and validation', () => {
     });
     const app = await import('../src/app');
 
-    const makeEvent = (value: unknown) =>
+    const makeEvent = (a1: string, value: unknown) =>
       ({
         source: { getActiveSheet: () => activeSheet },
-        range: { getA1Notation: () => 'D5', getValue: () => value },
+        range: { getA1Notation: () => a1, getValue: () => value },
       } as unknown as GoogleAppsScript.Events.SheetsOnEdit);
 
-    app.onEdit(makeEvent('  gemini-4-argon  '));
+    app.onEdit(makeEvent('D5', '  gemini-4-argon  '));
     expect(cleared).toEqual([]);
 
-    app.onEdit(makeEvent(12345));
+    app.onEdit(makeEvent('D5', 12345));
     expect(cleared).toEqual(['I2']);
     expect(env.values.get(a1ToKey('I2'))).toBe(true);
+
+    app.onEdit(makeEvent('C5', '♊ Gemini'));
+    expect(cleared).toEqual(['I2', 'D5']);
+
+    env.values.set(a1ToKey('I2'), false);
+    app.onEdit(makeEvent('D5', 'text-bison-32k'));
+    expect(cleared).toEqual(['I2', 'D5']);
   });
 });

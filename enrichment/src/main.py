@@ -6,9 +6,29 @@ import time
 from typing import Any
 from google.cloud import storage
 from google import genai
-from google.genai.types import CreateBatchJobConfig
+from google.genai.types import CreateBatchJobConfig, HttpOptions
 import fsspec
 import pandas as pd
+
+SUPPORTED_GEMINI_LOCATIONS = ("global", "us", "eu")
+
+
+def resolve_gemini_location() -> str:
+    """Resolves a supported Gemini batch endpoint location (global, us, or eu)."""
+    raw_location = (
+        os.environ.get("GEMINI_LOCATION")
+        or os.environ.get("PROJECT_REGION")
+        or os.environ.get("PROJECT_LOCATION")
+        or ""
+    ).strip().lower()
+    if raw_location in SUPPORTED_GEMINI_LOCATIONS:
+        return raw_location
+    if raw_location:
+        logger.log(
+            f"Unsupported Gemini endpoint location '{raw_location}'; "
+            "defaulting to 'global'."
+        )
+    return "global"
 
 
 @functions_framework.http
@@ -25,7 +45,7 @@ def main(request: flask.Request) -> flask.Response:
 
     # Read environment variables
     google_cloud_project = os.environ.get("GOOGLE_CLOUD_PROJECT")
-    google_cloud_project_location = os.environ.get("PROJECT_REGION")
+    google_cloud_project_location = resolve_gemini_location()
     bucket_name = os.environ.get("BUCKET_NAME")
     input_file_name = f'{os.environ.get("INPUT_FILE_NAME")}.csv'
     description_column_name = os.environ.get("DESCRIPTION_COLUMN_NAME")
@@ -47,7 +67,7 @@ def main(request: flask.Request) -> flask.Response:
     prompt += ' Do not return any other value, only \'' + target_column_name + '\''
 
     for index, row in df.iterrows():
-        jsonl.append('{"request":{"contents": [{"role": "user", "parts": [{"text": "' + prompt +'"}, {"text": "Title: {' + row[title_column_name].replace('"','\"') + '"}, {"text": "Id: ' + row[id_column_name] + '"},{"text": "Description: ' + row[description_column_name].replace('"','\"') + '"} ]}],"generationConfig": {"temperature": 0.9}}}')
+        jsonl.append('{"request":{"contents": [{"role": "user", "parts": [{"text": "' + prompt +'"}, {"text": "Title: {' + row[title_column_name].replace('"','\"') + '"}, {"text": "Id: ' + row[id_column_name] + '"},{"text": "Description: ' + row[description_column_name].replace('"','\"') + '"} ]}],"generationConfig": {"temperature": 0.9, "thinkingConfig": {"thinkingLevel": "LOW"}}}}')
 
     client_storage = storage.Client()
     bucket = client_storage.get_bucket(bucket_name)
@@ -55,8 +75,20 @@ def main(request: flask.Request) -> flask.Response:
     with blob.open("w") as f:
         f.write( "\n".join(jsonl) )
 
-    # Create client to connect to Gemini
-    client = genai.Client(vertexai=True, project=google_cloud_project, location=google_cloud_project_location)
+    # Create client to connect to Gemini on a supported endpoint (global, us, eu)
+    client_kwargs: dict[str, Any] = {
+        "vertexai": True,
+        "project": google_cloud_project,
+        "location": google_cloud_project_location,
+    }
+    if google_cloud_project_location in ("us", "eu"):
+        client_kwargs["http_options"] = HttpOptions(
+            base_url=(
+                f"https://aiplatform.{google_cloud_project_location}"
+                ".rep.googleapis.com/"
+            )
+        )
+    client = genai.Client(**client_kwargs)
     
     BUCKET_URI = f"gs://{bucket_name}"
     SOURCE = f"{BUCKET_URI}/{blob_name}"
@@ -95,12 +127,22 @@ def main(request: flask.Request) -> flask.Response:
         # Load the JSONL file into a DataFrame
         df_category = pd.read_json(f"gs://{last_path}", lines=True)
 
-        # Extract the category from the response if available
+        # Extract the category from the response if available, skipping thought parts
         def category_response_parser(response):
-            if "candidates" in response and len(response["candidates"][0]) > 0 and "content" in response["candidates"][0] and "parts" in response["candidates"][0]["content"] and len(response["candidates"][0]["content"]["parts"]) > 0:
-                category = response["candidates"][0]["content"]["parts"][0]["text"]
-                return category
-            return "N/A"
+            if not isinstance(response, dict):
+                return "N/A"
+            candidates = response.get("candidates") or []
+            if not candidates or not isinstance(candidates[0], dict):
+                return "N/A"
+            parts = (candidates[0].get("content") or {}).get("parts") or []
+            text = "".join(
+                part["text"]
+                for part in parts
+                if isinstance(part, dict)
+                and not part.get("thought")
+                and part.get("text")
+            )
+            return text or "N/A"
             
         # Extract the id from the request
         def id_response_parser(request):

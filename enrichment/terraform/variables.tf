@@ -24,11 +24,21 @@ variable "PROJECT_NUMBER" {
 
 variable "LOCATION" {
   type        = string
-  description = "GCP region https://cloud.google.com/compute/docs/regions-zones."
+  description = "Cloud Storage bucket location (e.g. US, EU, or a GCP region)."
 }
 variable "REGION" {
   type        = string
-  description = "GCP region https://cloud.google.com/compute/docs/regions-zones."
+  description = "Cloud Run Function GCP region (https://cloud.google.com/compute/docs/regions-zones)."
+}
+variable "GEMINI_LOCATION" {
+  type        = string
+  description = "Gemini batch endpoint location (global, us, or eu)."
+  default     = "global"
+
+  validation {
+    condition     = contains(["global", "us", "eu"], lower(var.GEMINI_LOCATION))
+    error_message = "GEMINI_LOCATION must be one of: global, us, or eu."
+  }
 }
 
 variable "DEPLOYMENT_NAME" {
